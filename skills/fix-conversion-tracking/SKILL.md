@@ -90,7 +90,7 @@ For each network to fix, `listTrackingDestinations` with the Zernio `adAccountId
 | Meta | The pixel whose `id` equals the id the scan read (`ids`) |
 | TikTok | `pixel:<code>` for the pixel code the scan read, not an Offline Event Set |
 | Google Ads | A conversion action per conversion you send, in the account behind the page's `AW-` tag (create one with `createTrackingDestination`, `body: { "adAccountId": "...", "name": "...", "type": "Purchase" }`, if none fits) |
-| Google Analytics 4 | The `G-...` measurement id the scan read. On a page that also runs an `AW-` tag, only a Google Ads rule verifies the network |
+| Google Analytics 4 | The `G-...` measurement id the scan read, as `destinationId` with the Google Analytics account (from `list_accounts`) as `accountId`; `listTrackingDestinations` does not list it. On a page that also runs an `AW-` tag, only a Google Ads rule verifies the network |
 | LinkedIn | A conversion rule per conversion you send |
 | Others | The pixel the page runs |
 
