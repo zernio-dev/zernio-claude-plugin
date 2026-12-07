@@ -2,7 +2,7 @@
 
 Zernio's MCP server is hosted. There is nothing to clone, build or run locally.
 
-- Endpoint: `https://mcp.zernio.com/mcp`
+- Endpoint: `https://mcp.zernio.com/v2/mcp` (Zernio API v2; `https://mcp.zernio.com/mcp` still serves v1 and becomes v2 on March 7, 2027)
 - Transport: Streamable HTTP
 - Auth: OAuth 2.1 (PKCE, dynamic client registration) or an API key sent as `Authorization: Bearer <key>`
 
@@ -16,7 +16,7 @@ Zernio's MCP server is hosted. There is nothing to clone, build or run locally.
   "mcpServers": {
     "zernio": {
       "type": "streamableHttp",
-      "url": "https://mcp.zernio.com/mcp",
+      "url": "https://mcp.zernio.com/v2/mcp",
       "headers": {
         "Authorization": "Bearer sk_your_key"
       },
@@ -26,8 +26,8 @@ Zernio's MCP server is hosted. There is nothing to clone, build or run locally.
 }
 ```
 
-3. Reload the MCP servers. The tool list comes from the server, so no further setup is needed.
-4. Check the connection by calling the `accounts_list` tool. It returns the social accounts connected to the user's Zernio workspace (it may be empty for a new account; the user connects accounts at https://zernio.com/dashboard).
+3. Reload the MCP servers. The tool list comes from the server, so no further setup is needed. Operations without a tool of their own run through `search_operations` and `call_operation`.
+4. Check the connection by calling the `list_accounts` tool. It returns the social accounts connected to the user's Zernio workspace (it may be empty for a new account; the user connects accounts at https://zernio.com/dashboard).
 
 If the client supports MCP OAuth, the `headers` block can be left out: the client opens a browser and the user signs in with their Zernio account instead.
 
