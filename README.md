@@ -1,6 +1,6 @@
 # Zernio for Claude Code
 
-Schedule, publish, and analyze social media across 18 platforms (Instagram, TikTok, X, LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business, Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat) directly from Claude Code, plus a unified inbox, paid ads on 9 ad networks, conversion tracking, and analytics. Powered by Zernio's hosted MCP server (300+ tools).
+Schedule, publish, and analyze social media across 18 platforms (Instagram, TikTok, X, LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business, Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat) directly from Claude Code, plus a unified inbox, paid ads on 9 ad networks, conversion tracking, and analytics. Powered by Zernio's hosted MCP server on API v2.
 
 ## Install
 
@@ -25,7 +25,9 @@ Already have a Zernio account? That's the one you sign in with. If you don't, cr
 
 ## How it works
 
-This plugin bundles a single remote MCP server, `https://mcp.zernio.com/mcp` (Streamable HTTP), authenticated with OAuth 2.0 (PKCE). No local install or Python required, and the tool list comes from the server, so new Zernio endpoints show up without updating the plugin.
+This plugin bundles a single remote MCP server, `https://mcp.zernio.com/v2/mcp` (Streamable HTTP, Zernio API v2), authenticated with OAuth 2.0 (PKCE). No local install or Python required. The server lists the most used operations as tools (`list_accounts`, `create_post`, `list_conversations`...) and reaches every other API v2 operation through `search_operations` and `call_operation`, so new Zernio endpoints show up without updating the plugin.
+
+`https://mcp.zernio.com/mcp` still serves the v1 tools (`accounts_list`, `posts_create`...) and becomes v2 on March 7, 2027. New setups should use `/v2/mcp`.
 
 Tokens are short-lived and refresh automatically. Revoke access any time from [zernio.com/dashboard](https://zernio.com/dashboard); that kills this client alone and leaves your API keys and other integrations untouched.
 
@@ -37,7 +39,7 @@ Tokens are short-lived and refresh automatically. Revoke access any time from [z
 - Or skip the plugin and configure the server with an API key, which needs no browser:
 
   ```
-  claude mcp add --transport http zernio https://mcp.zernio.com/mcp \
+  claude mcp add --transport http zernio https://mcp.zernio.com/v2/mcp \
     --header "Authorization: Bearer sk_your_key"
   ```
 
