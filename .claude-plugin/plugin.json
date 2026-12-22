@@ -1,14 +1,16 @@
 {
   "name": "zernio",
-  "version": "2.2.0",
-  "description": "Schedule, publish, and analyze social media across 18 platforms (Instagram, TikTok, YouTube, X, LinkedIn, and more), plus inbox, ads on 9 ad networks, conversion tracking, and analytics. 300+ tools over Zernio's hosted MCP server.",
+  "version": "3.0.0",
+  "description": "Schedule, publish, and analyze social media across 18 platforms (Instagram, TikTok, YouTube, X, LinkedIn, and more), plus unified inbox, paid ads, conversion tracking, analytics, and white-label creator campaigns. Every Zernio API v2 operation over Zernio's hosted MCP server.",
   "author": {
     "name": "Zernio",
     "email": "support@zernio.com",
     "url": "https://zernio.com"
   },
-  "homepage": "https://docs.zernio.com/resources/mcp",
+  "homepage": "https://docs.zernio.com/mcp",
   "repository": "https://github.com/zernio-dev/zernio-claude-plugin",
+  "icon": "./assets/plugin-icon.png",
+  "privacyPolicyUrl": "https://zernio.com/privacy-policy",
   "license": "MIT",
-  "keywords": ["social-media", "scheduling", "mcp", "instagram", "tiktok", "linkedin", "ads"]
+  "keywords": ["social-media", "scheduling", "mcp", "instagram", "tiktok", "linkedin", "ads", "conversion-tracking", "analytics"]
 }

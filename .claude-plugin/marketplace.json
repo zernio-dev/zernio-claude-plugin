@@ -10,8 +10,8 @@
     {
       "name": "zernio",
       "source": "./",
-      "description": "Schedule, publish, and analyze social media across 18 platforms, plus inbox, ads on 9 ad networks, conversion tracking, and analytics. 300+ tools over Zernio's hosted MCP server.",
-      "homepage": "https://docs.zernio.com/resources/mcp",
+      "description": "Schedule, publish, and analyze social media across 18 platforms, plus unified inbox, paid ads, conversion tracking, analytics, and white-label creator campaigns. Every Zernio API v2 operation over Zernio's hosted MCP server.",
+      "homepage": "https://docs.zernio.com/mcp",
       "license": "MIT",
       "keywords": ["social-media", "scheduling", "mcp"]
     }
