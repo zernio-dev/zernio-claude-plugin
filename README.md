@@ -1,6 +1,6 @@
 # Zernio for Claude Code
 
-Schedule, publish, and analyze social media across 18 platforms (Instagram, TikTok, X, LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business, Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat) directly from Claude Code, plus a unified inbox, paid ads on 9 ad networks, conversion tracking, and analytics. Powered by Zernio's hosted MCP server (300+ tools).
+Schedule, publish, and analyze social media across 18 platforms (Instagram, TikTok, X, LinkedIn, Facebook, YouTube, Threads, Pinterest, Bluesky, Google Business, Snapchat, WhatsApp, Telegram, Discord, Slack, iMessage, LINE, WeChat) directly from Claude Code, plus a unified inbox, paid ads, conversion tracking, analytics, and white-label creator campaigns. Powered by our hosted MCP server.
 
 ## Install
 
@@ -21,6 +21,7 @@ Already have a Zernio account? That's the one you sign in with. If you don't, cr
 - "Show my unread Instagram DMs"
 - "What's the best time to post this week?"
 - "List my active Meta ad campaigns and their spend"
+- "Create a $1 CPM creator campaign for TikTok and Reels under this user's profile and review pending clips"
 - "My conversions are leaking on brand.com, fix it" (the `fix-conversion-tracking` skill: scan, install the Zernio site tag, serve it from the site's domain, forward server-side, load the pixels behind the cookie banner, verify, rescan)
 
 ## How it works
