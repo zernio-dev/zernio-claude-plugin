@@ -21,8 +21,8 @@ Ask the user before you change production code, deploy, or change an ad account.
 
 `createConversionAudit` with `body: { "url": "https://brand.com" }` (REST: `POST /tracking/audits` with an `Idempotency-Key` header). It answers a job: read it with `get_job` (REST: `GET /jobs/{jobId}`) until `status` is `succeeded`; the report is in `result`. Write down:
 
-- `result.report.score` and `result.report.scoreRange`.
-- For each entry of `result.report.platforms` with `browserPixel: true`: `key`, `status`, `serverSideStatus` and `ids` (the pixel or tag ids on the page).
+- `result.report.score` and `result.report.grade`.
+- For each entry of `result.report.platforms` with `browserPixel: true`: `key`, `status`, `serverSide` and `note`. Match the network by `key` in `result.networks` and check `setup`. Confirm pixel IDs in the page or tag manager before selecting a destination.
 
 A platform with `status: "good"` is done. The others are the ones to fix. `result.topFixes` lists the fixes in order and `result.fixPrompt` the same findings in prose.
 
@@ -30,7 +30,7 @@ A platform with `status: "good"` is done. The others are the ones to fix. `resul
 
 1. `list_profiles`, and ask the user which profile the site belongs to when there is more than one.
 2. `list_accounts` with that `profileId` and the ads `platform` (`metaads`, `googleads`, `tiktokads`, `linkedinads`, `pinterestads`, `xads`, `redditads`, `microsoftads`, `snapchatads`, `openaiads`). Keep each ads account's `id`. Then `listAdAccounts` with `profileId` (REST: `GET /ad-accounts`) and keep the Zernio `id` of each ad account the site's pixels belong to.
-3. For a network with no ads account: `createConnection` (REST: `POST /connections`) with `body: { "platform": "googleads", "profileId": "...", "redirectUrl": "https://zernio.com/dashboard" }` (also `tiktokads`, `redditads`, `microsoftads`, and `xads` with the X account as `accountId`) answers an `authUrl`. Give it to the user to open in their browser, wait until they say it is done, then read the connection with `getConnection` (`connectionId`) until `status` is `connected`. Meta, LinkedIn and Pinterest Ads (`metaads`, `linkedinads`, `pinterestads`) connect from the profile's Facebook or Instagram, LinkedIn or Pinterest account: send its id as `accountId`; a `409` `reconnect_required` names the account the user must reconnect first. Google Analytics 4 is `platform: "googleanalytics"` with a `redirectUrl`; after the login the connection is `awaiting_selection` with `options`: pick the property with the user and send its id in `completeConnection` (`connectionId`, `body: { "optionIds": ["..."] }`). Snapchat connects with its Snap Pixel ID and a Conversions API token (`platform: "snapchatads"`, `pixelId`, `accessToken`), OpenAI Ads with an API key from ChatGPT Ads Manager (`platform: "openaiads"`, `apiKey`): ask the user for them. Then list the accounts again.
+3. For a network with no ads account: `createConnection` (REST: `POST /connections`) with `body: { "platform": "googleads", "profileId": "...", "redirectUrl": "https://zernio.com/dashboard" }` (also `tiktokads`, `redditads`, `microsoftads`, and `xads` with the X account as `accountId`) answers an `authUrl`. Give it to the user to open in their browser, wait until they say it is done, then read the connection with `getConnection` (`connectionId`) until `status` is `connected`. Meta, LinkedIn and Pinterest Ads (`metaads`, `linkedinads`, `pinterestads`) connect from the profile's Facebook or Instagram, LinkedIn or Pinterest account: send its id as `accountId`; a `409` `reconnect_required` names the account the user must reconnect first. Google Analytics 4 is `platform: "googleanalytics"` with a `redirectUrl`; after the login the connection is `awaiting_selection` with `options`: pick the property with the user and send its id in `completeConnection` (`connectionId`, `body: { "optionIds": ["..."] }`). Snapchat connects with its Snap Pixel ID and a Conversions API token (`platform: "snapchatads"`, `pixelId`, `accessToken`), OpenAI Ads with an API key from ChatGPT Ads Manager (`platform: "openaiads"`, `apiKey`): have the user enter credentials through the dashboard, never in chat. Then list the accounts again.
 
 ## 3. Create the tracking site
 
@@ -75,7 +75,7 @@ Do this when the scan shows cookies Safari cuts to 7 days. A path of the site it
 1. `updateTrackingSite` with `siteId` and `body: { "proxyPath": "/zt" }` (REST: `PATCH /tracking/sites/{siteId}`), using a path the site does not serve pages on. Keep the site's `siteKey` and `proxy.secret`.
 2. Add the ready-made proxy for the site's platform (Next.js, Vercel, Cloudflare Workers, Netlify, nginx, WordPress) from https://docs.zernio.com/products/server-side-tracking/own-domain-path, with `ZERNIO_SITE_KEY` and `ZERNIO_PROXY_SECRET` set to those two values. A plain rewrite rule is not enough: it cannot sign the request.
 3. Replace the tag with the new `install.snippet`, which loads from the site's own path.
-4. After the deploy, call `createTrackingSiteCheck` with `siteId` and `body: { "kind": "proxy" }` (REST: `POST /tracking/sites/{siteId}/checks`) until `proxy.status` is `verified`. `getTrackingSite` shows the latest `proxy.status` and `proxy.checkedAt`.
+4. After the deploy, call `createTrackingSiteCheck` with `siteId` and `body: { "kind": "proxy" }` (REST: `POST /tracking/sites/{siteId}/checks`) and read `site.proxy.status` in the response. Continue when it is `verified`. `getTrackingSite` shows the latest `proxy.status` and `proxy.checkedAt`.
 
 A Shopify store can do this only when its domain runs through its own Cloudflare zone (the Cloudflare Worker proxy on `store.com/zt/*`). Otherwise skip this step and tell the owner Safari's cap stays.
 
@@ -87,14 +87,14 @@ For each network to fix, `listTrackingDestinations` with the Zernio `adAccountId
 
 | Network | Destination to pick |
 |---|---|
-| Meta | The pixel whose `id` equals the id the scan read (`ids`) |
+| Meta | The pixel whose `id` equals the pixel ID confirmed on the page |
 | TikTok | `pixel:<code>` for the pixel code the scan read, not an Offline Event Set |
 | Google Ads | A conversion action per conversion you send, in the account behind the page's `AW-` tag (create one with `createTrackingDestination`, `body: { "adAccountId": "...", "name": "...", "type": "Purchase" }`, if none fits) |
 | Google Analytics 4 | The `G-...` measurement id the scan read, as `destinationId` with the Google Analytics account (from `list_accounts`) as `accountId`; `listTrackingDestinations` does not list it. On a page that also runs an `AW-` tag, only a Google Ads rule verifies the network |
 | LinkedIn | A conversion rule per conversion you send |
 | Others | The pixel the page runs |
 
-Then `createForwardingRule` with `body: { "profileId": "...", "accountId": "<ads account id>", "destinationId": "...", "sources": ["web"] }` (REST: `POST /tracking/forwarding-rules`). For Google Ads and LinkedIn add `eventNames`, such as `["Purchase"]`, one rule per conversion action. A `409` means the rule exists: keep it.
+Then `createForwardingRule` with `body: { "profileId": "...", "accountId": "<connection id from list_accounts>", "destinationId": "...", "sources": ["web"] }` (REST: `POST /tracking/forwarding-rules`). For Google Ads and LinkedIn add `eventNames`, such as `["Purchase"]`, one rule per conversion action. A `409` means the rule exists: keep it.
 
 If the destination the page runs is not in the list, the ads account the user connected doesn't own that pixel: ask them to connect the one that does. Never forward to another pixel; the rescan would not verify it, and the network would count the conversions on a pixel the site does not use.
 
@@ -118,7 +118,7 @@ In the EEA, UK and Switzerland the tag loads them only after the cookie banner g
 
 After the deploy, ask the user to open the site in a normal browser, accept cookies, and make one test conversion. Headless browsers are flagged as bots and their conversions are never stored or forwarded, so a headless test proves nothing.
 
-1. `getTrackingSite` with `siteId` (REST: `GET /tracking/sites/{siteId}`): `setup.status` turns `ready` with the first real visit. Still `pending`: the snippet is not on the live page, or no real browser loaded it yet.
+1. `getTrackingSite` with `siteId` (REST: `GET /tracking/sites/{siteId}`): `setup.status` becomes `ready` when the install checks pass. If it stays `pending`, inspect `checks` and confirm a real browser loaded the tag.
 2. `listTrackingEvents` with `profileId` and `source: "web"` (REST: `GET /tracking/events`): the test conversion is listed, with one delivery per network and `status: "sent"`. None listed: no ad storage consent, or the page's host is not in the site's `domains` (`updateTrackingSite`).
 3. `getTrackingEvent` with the event's `eventId` and `profileId` shows the platform's error for a failed delivery. `getEventsOverview` with `profileId` (REST: `GET /metrics/events/overview`) shows each rule's `sentToday` and `lastError`.
 
@@ -126,9 +126,9 @@ Tell the user where to see it on each platform too: Meta Events Manager (events 
 
 ## 9. Rescan
 
-`createConversionAudit` again, then `get_job`. A network turns `status: "good"` with `serverSideVerified: true` once the site's events reached that network's destination in the last 7 days; Meta, TikTok and GA4 also need it to be the pixel or measurement id on the page. Report the old and new score and each network's status.
+Run `createConversionAudit` again, then read the finished job with `get_job`. Look for `setup: "verified"` in `result.networks` and `status: "good"` in `result.report.platforms`.
 
-A network still at `status: "warn"` with `serverSideStatus: "likely"` and `relayedBy: "zernio-tag"` means the tag is on the page but no matching delivery was found: recheck step 6 (the destination id must equal the page's id) and step 8. Without `relayedBy`, the scan also sees another server-side tool (such as a server Tag Manager container) and cannot verify the Zernio tag alone: tell the user, don't loop.
+For `setup: "likely"`, double-check the destination ID in step 6 and the delivery in step 8. A limited scan may miss pixels loaded by a tag manager.
 
 ## How the scan credits it
 
@@ -142,7 +142,7 @@ A network still at `status: "warn"` with `serverSideStatus: "likely"` and `relay
 
 ## What this does not do
 
-- It forwards the site's browser conversions server-side. Conversions that only your backend knows (renewals, offline sales, CRM stages) go to `POST /tracking/events` (`createTrackingEvents`) with the same `eventId` the browser used; see https://docs.zernio.com/products/conversions-api.
+- It forwards the site's browser conversions server-side. Conversions that only your backend knows (renewals, offline sales, CRM stages) go to `POST /tracking/events` (`createTrackingEvents`) with an `Idempotency-Key` header. Send `profileId` and `events`. Each event needs `eventName`, `eventTime` in Unix seconds, `eventId` and `user`. Reuse the browser ID only for the same event. See https://docs.zernio.com/products/conversions-api.
 - It cannot see or change an ad network's own settings beyond the pixel and conversion actions above.
 
 Full guide: https://docs.zernio.com/products/server-side-tracking/fix-with-agent
